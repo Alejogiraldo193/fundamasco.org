@@ -6,7 +6,7 @@
   <title>FUNDAMAS – Fundación Amigos Solidarios</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Halant:wght@400;700&family=Lora:ital,wght@0,700;1,700&family=Mukta:wght@400;500;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <style>
     /* ══════════════════════════════════════════
        VARIABLES & RESET
@@ -20,7 +20,7 @@
       --gris-fondo: #F7F7F5;
       --gris-borde: #E2E2E2;
       --gris-texto: #6B6B6B;
-      --negro: #1A1A1A;
+      --negro: #333333;
       --azul-oscuro: #1e4f6f;
       --font-display: 'Outfit', sans-serif;
       --font-body: 'DM Sans', sans-serif;
@@ -50,96 +50,137 @@
     a { text-decoration: none; color: inherit; }
 
     /* ══════════════════════════════════════════
-       NAVBAR – Logo centrado, menú a la derecha
+       NAVBAR — transparente sobre hero, sólido al scroll
     ══════════════════════════════════════════ */
     .navbar {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 1000;
-      background: rgba(255,255,255,0.97);
-      backdrop-filter: blur(14px);
-      border-bottom: none;
-      transition: box-shadow var(--transition);
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: transparent;
+      transition: background 0.45s cubic-bezier(0.25,1,0.5,1),
+                  box-shadow 0.45s cubic-bezier(0.25,1,0.5,1);
+      height: 70px;
     }
+    .navbar.scrolled {
+      background: rgba(255,255,255,0.98);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.09);
+    }
+    /* Logo dinámico: blanco sobre hero, color al hacer scroll */
+    .nav-logo { position: relative; }
+    .logo-blanco,
+    .logo-color {
+      display: block;
+      transition: opacity 0.35s ease;
+      height: 42px; width: auto;
+    }
+    .logo-color {
+      position: absolute;
+      top: 50%; left: 0;
+      transform: translateY(-50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .navbar.scrolled .logo-blanco { opacity: 0; pointer-events: none; }
+    .navbar.scrolled .logo-color  { opacity: 1; pointer-events: auto; }
+
+    /* Links blancos cuando está sobre el hero */
+    .navbar:not(.scrolled) .nav-btn { color: #fff; }
+    .navbar:not(.scrolled) .nav-btn:hover { color: rgba(255,255,255,0.75); }
+    .navbar:not(.scrolled) .nav-hamburger span { background: #fff; }
+    .navbar .dropdown { background: #fff; }
     .navbar.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
-
-   .nav-inner {
-  width: 100%; margin: 0;
-  display: flex; align-items: center;
-  padding: 0 40px 0 0;
-  position: relative;
-}
-
-    /* Logo centrado */
-    .nav-logo {
-  position: static; transform: none;
-  display: flex; align-items: center; gap: 10px;
-  cursor: pointer;
-}
-    .nav-logo-img {
-      height: 44px; width: auto;
-    }
-    /* Fallback si no hay imagen */
-    .nav-logo-text-badge {
-      background: var(--rojo); color: #fff;
-      font-family: var(--font-display); font-weight: 900;
-      font-size: 15px; padding: 8px 10px; border-radius: 6px;
-      line-height: 1.1; text-align: center; letter-spacing: 0.03em;
-    }
-
-    /* Links a la derecha */
-    .nav-links {
-      display: flex; align-items: center; gap: 0px;
-      list-style: none; margin-left: auto;
-    }
-
-    .nav-item { position: relative; }
 
     .nav-btn {
       background: none; border: none; cursor: pointer;
-      font-family: var(--font-body); font-size: 13.5px; font-weight: 500;
-      color: var(--negro); padding: 8px 15px;
+      font-family: 'Mukta', sans-serif; font-size: 16px; font-weight: 500;
+      color: var(--negro); padding: 8px 14px;
       display: flex; align-items: center; gap: 5px;
-      transition: color var(--transition);
-      white-space: nowrap; letter-spacing: 0.02em;
+      transition: color 0.3s ease;
+      white-space: nowrap; letter-spacing: 0.3px;
+      text-transform: capitalize;
     }
     .nav-btn:hover { color: var(--rojo); }
-    .nav-btn .chevron {
-      width: 12px; height: 12px; stroke: currentColor; fill: none;
-      stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
-      transition: transform 0.25s;
-    }
-    .nav-item:hover .chevron { transform: rotate(180deg); }
+    .nav-btn.nav-active { color: var(--rojo); font-weight: 600; }
+    .navbar:not(.scrolled) .nav-btn.nav-active { color: #fff; font-weight: 700; }
+    .navbar:not(.scrolled) .nav-btn:hover { color: rgba(255,255,255,0.75); }
 
-    .dropdown {
-  position: absolute; top: 100%; left: 0;
-  background: #fff; border: 1px solid rgba(0,0,0,0.08);
-  box-shadow: var(--shadow-lg);
-  min-width: 180px; padding: 6px;
-  padding-top: 10px;
-  opacity: 0; visibility: hidden; transform: translateY(0);
-  transition: all 0.22s ease;
-  pointer-events: none;
-}
-    .nav-item:hover .dropdown {
-      opacity: 1; visibility: visible; transform: translateY(0);
-      pointer-events: all;
+    .nav-inner {
+      max-width: 1280px;
+      width: 100%; height: 100%;
+      margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      position: relative;
     }
+    .navbar.scrolled .nav-inner { border-bottom-color: transparent; }
+    .nav-logo { display: flex; align-items: center; cursor: pointer; flex-shrink: 0; }
+    .nav-links {
+      display: flex; align-items: center; gap: 0;
+      list-style: none;
+      position: absolute;
+      left: 50%; transform: translateX(-50%);
+    }
+    .nav-item { position: relative; }
+    .dropdown {
+      position: absolute; top: 100%; left: 0;
+      background: #fff; border: 1px solid rgba(0,0,0,0.08);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.14);
+      min-width: 220px; padding: 6px 6px 10px;
+      opacity: 0; visibility: hidden;
+      transition: all 0.22s ease; pointer-events: none;
+    }
+    .nav-item:hover .dropdown { opacity: 1; visibility: visible; pointer-events: all; }
     .dropdown a {
-      display: block; padding: 8px 12px;
+      display: block; padding: 9px 14px;
       font-size: 13px; font-weight: 500; color: var(--negro);
-      transition: all 0.15s; letter-spacing: 0.01em;
+      transition: all 0.15s; border-radius: 4px;
     }
     .dropdown a:hover { background: var(--gris-fondo); color: var(--rojo); }
-
     .nav-escuela {
-      background: var(--rojo); color: #fff !important;
-      padding: 8px 22px; font-size: 13px; font-weight: 600;
-      transition: background var(--transition);
-      display: inline-flex; align-items: center; letter-spacing: 0.03em;
-      border-radius: 80px;
+      font-family: 'Mukta', sans-serif; font-size: 14px; font-weight: 500;
+      padding: 5px 14px;
+      letter-spacing: 0.3px; white-space: nowrap;
+      text-transform: capitalize;
+      border: 1.5px solid rgba(255,255,255,0.70);
+      border-radius: 0;
+      background: transparent;
+      color: #fff;
+      display: inline-flex; align-items: center;
+      cursor: pointer;
+      margin-left: auto;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.35s ease, color 0.35s ease;
+      text-decoration: none;
     }
-    .nav-escuela:hover { background: var(--rojo-oscuro); }
+    /* Cortina sobre hero — blanca */
+    .nav-escuela::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.18);
+      transform: translateX(-100%);
+      transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+      z-index: 0;
+    }
+    .nav-escuela:hover::after { transform: translateX(0); }
+    .nav-escuela:hover { border-color: #fff; }
+    .nav-escuela > span, .nav-escuela {
+      z-index: 1;
+    }
 
-    /* Hamburger mobile */
+    /* Al hacer scroll — borde rojo, cortina roja */
+    .navbar.scrolled .nav-escuela {
+      color: var(--rojo);
+      border-color: var(--rojo);
+    }
+    .navbar.scrolled .nav-escuela::after {
+      background: var(--rojo);
+    }
+    .navbar.scrolled .nav-escuela:hover {
+      color: #fff;
+      border-color: var(--rojo);
+    }
     .nav-hamburger {
       display: none; background: none; border: none; cursor: pointer;
       margin-left: auto; padding: 8px;
@@ -148,75 +189,264 @@
       display: block; width: 22px; height: 2px; background: var(--negro);
       margin: 5px 0; transition: all 0.3s;
     }
-
+    .mobile-menu {
+      display: none; position: fixed; top: 70px; left: 0; right: 0;
+      background: #fff; z-index: 999;
+      padding: 20px; border-top: 1px solid var(--gris-borde);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+    }
+    .mobile-menu.open { display: block; }
+    .mobile-menu a {
+      display: block; padding: 12px 16px;
+      font-size: 14px; font-weight: 500; color: var(--negro);
+      border-bottom: 1px solid var(--gris-borde);
+    }
+    .mobile-menu a:hover { color: var(--rojo); }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-hamburger { display: block; }
+    }
+  
     /* ══════════════════════════════════════════
-       HERO – Full width image + texto
+       HERO SLIDER — CSS puro, estilo Charitable
     ══════════════════════════════════════════ */
     .hero {
       position: relative;
-      min-height: 75vh;
-      display: flex; align-items: center; justify-content: center;
-      text-align: center;
-      background: var(--negro);
+      width: 100%;
+      height: 100vh;
+      min-height: 650px;
       overflow: hidden;
-      margin-top: 70px;
+      margin-top: 0;
+      background: #0a0a0a;
     }
-    .hero-bg {
+
+    /* Contenedor de slides */
+    .hero-slider {
+      position: relative;
+      width: 100%; height: 100%;
+    }
+
+    /* Cada slide — transición fade */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 1s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      pointer-events: all;
+      z-index: 2;
+    }
+    .hero-slide.leaving {
+      opacity: 0;
+      z-index: 1;
+    }
+
+    /* Imagen de fondo por slide */
+    .hero-slide .hero-bg {
       position: absolute; inset: 0;
-      background-image: url('img/hero-principal.jpg');
-      background-size: cover; background-position: center;
-      opacity: 0.65;
+      background-size: cover;
+      background-position: center;
     }
+
     .hero-overlay {
       position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.5) 100%);
+      background: linear-gradient(
+        180deg,
+        rgba(10,10,10,0.45) 0%,
+        rgba(10,10,10,0.38) 50%,
+        rgba(10,10,10,0.60) 100%
+      );
     }
+
+    /* Caption */
     .hero-content {
-      position: relative; z-index: 2;
-      max-width: 800px; padding: 80px 40px;
+      position: relative;
+      z-index: 2;
+      width: 90%;
+      max-width: 1200px;
+      padding: 0;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
     }
-    .hero-tag {
-      font-size: 12px; font-weight: 600; letter-spacing: 0.2em;
-      text-transform: uppercase; color: rgba(255,255,255,0.7);
-      margin-bottom: 24px;
+
+    /* Animaciones de entrada del caption por slide */
+    .slide-h1 {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease 0.2s, transform 0.7s ease 0.2s;
     }
-    .hero h1 {
-  font-family: var(--font-display); font-size: clamp(40px, 6vw, 78px);
-  font-weight: 800; color: #fff; line-height: 0.8;
-  margin-bottom: 35px; letter-spacing: 0.02em;
-}
-    .hero h1 em {
-      font-style: italic; color: var(--rojo-claro);
+    .slide-desc {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease 0.4s, transform 0.7s ease 0.4s;
     }
-    .hero-desc {
-      font-size: 30px; color: rgba(255, 255, 255, 1);
-      max-width: 600px; margin: 0 auto 35px; line-height: 1.2;
+    .slide-ctas {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease 0.6s, transform 0.7s ease 0.6s;
+    }
+    .hero-slide.active .slide-h1,
+    .hero-slide.active .slide-desc,
+    .hero-slide.active .slide-ctas {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Flechas navegación — círculo oscuro como Charitable */
+    .hero-arrow {
+      position: absolute;
+      top: 50%; transform: translateY(-50%);
+      z-index: 10;
+      background: rgba(0,0,0,0.60);
+      border: none;
+      color: #fff;
+      font-size: 26px;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.3s ease;
+      line-height: 1;
       font-weight: 300;
     }
-    .hero-ctas {
-      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
-      margin-top: -10px;
+    .hero-arrow:hover { background: rgba(0,0,0,0.85); }
+    .hero-arrow-prev { left: 28px; }
+    .hero-arrow-next { right: 28px; }
+
+    /* Bullets — pequeños, blancos, estilo Charitable */
+    .hero-bullets {
+      position: absolute;
+      bottom: 24px;
+      left: 50%; transform: translateX(-50%);
+      z-index: 10;
+      display: flex; gap: 6px;
+      align-items: center;
     }
-    .btn-hero {
-  padding: 12px 24px; font-family: var(--font-body);
-  font-size: 14px; font-weight: 650; letter-spacing: 0.05em;
-  text-transform: uppercase; cursor: pointer;
-  transition: all var(--transition); border: none;
-  border-radius: 80px;
-  display: inline-flex; align-items: center; justify-content: center;
-  line-height: 1;
-}
-    .btn-hero-primary {
-      background: var(--rojo); color: #fff;
+    .hero-bullet {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.40);
+      border: 1px solid rgba(255,255,255,0.60);
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.3s ease;
     }
-    .btn-hero-primary:hover { background: var(--rojo-oscuro); }
-    .btn-hero-outline {
-      background: transparent; color: #fff;
-      border: 1.5px solid rgba(255,255,255,0.5);
-    }
-    .btn-hero-outline:hover {
-      background: #fff; color: var(--negro);
+    .hero-bullet.active {
+      background: #fff;
+      transform: scale(1.2);
       border-color: #fff;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content { padding: 0 28px; }
+      .slide-h1 { font-size: clamp(28px, 7vw, 40px) !important; white-space: normal !important; }
+      .hero-desc { font-size: 15px; }
+      .hero-ctas { flex-direction: column; align-items: center; }
+      .hero-arrow { display: none; }
+    }
+
+    /* Título slides */
+    .slide-h1 {
+      font-family: 'Halant', serif;
+      font-size: 60px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      letter-spacing: 0;
+      margin-bottom: 12px;
+      white-space: nowrap;
+      width: 100%;
+      text-align: center;
+    }
+    .slide-h1 em { font-style: italic; color: var(--rojo); }
+    @media (max-width: 900px) { .slide-h1 { font-size: clamp(28px, 6vw, 50px); white-space: normal; } }
+
+    /* Descripción slides */
+    .hero-desc {
+      font-family: 'Mukta', sans-serif;
+      font-size: 16px;
+      color: #fff;
+      max-width: 640px;
+      line-height: 26px;
+      font-weight: 400;
+      margin-bottom: 0;
+    }
+
+    /* CTAs slides */
+    .hero-ctas {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    /* Botones hero — sin borde, cortina completa y sincronizada */
+    .btn-hero {
+      padding: 14px 34px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      border-radius: 0;
+      position: relative;
+      overflow: hidden;
+      background: transparent;
+      color: #fff;
+      text-decoration: none;
+    }
+    /* Capa 1: fondo rojo estático */
+    .btn-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--rojo);
+      z-index: 1;
+    }
+    /* Capa 2: cortina azul izquierda→derecha */
+    .btn-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--azul-oscuro);
+      transform: translateX(-100%);
+      transition: transform 0.45s cubic-bezier(0.77, 0, 0.175, 1);
+      z-index: 2;
+    }
+    .btn-hero:hover::after { transform: translateX(0); }
+    /* Texto siempre encima */
+    .btn-hero > span {
+      position: relative;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .btn-hero-primary,
+    .btn-hero-outline {
+      color: #fff;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content { padding: 0 28px; }
+      .hero h1 { font-size: clamp(28px, 7vw, 40px); white-space: normal; }
+      .hero-desc { font-size: 15px; }
+      .hero-ctas { flex-direction: column; align-items: center; }
     }
 
     /* ══════════════════════════════════════════
@@ -1042,14 +1272,273 @@ body{font-family:var(--font-body);background:var(--gray-100);color:var(--gray-90
 .tab-btn:hover{color:var(--red);background:var(--gray-50)}
 .tab-btn.active{color:var(--red);border-bottom-color:var(--red);font-weight:600}
 
-/* RESPONSIVE */
-@media(max-width:768px){
-  .app-body{padding:1rem}
-  .stats-grid,.indicators-grid,.field-grid.col-2,.field-grid.col-3,.field-grid.col-4{grid-template-columns:1fr}
-  .page-title{font-size:24px}
-  .modal{width:95%;max-height:95vh}
+/* ══════════════════════════════════════════
+   SECCIÓN QUIÉNES SOMOS (landing)
+══════════════════════════════════════════ */
+.quienes-section {
+  padding: 48px 40px;
+  background: #fff;
 }
-</style>
+.quienes-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 56px;
+  align-items: center;
+}
+.quienes-img {
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: auto;
+  height: 100%;
+  background: #e8e4df;
+}
+.quienes-img img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+.quienes-eyebrow {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--rojo); margin-bottom: 10px;
+}
+.quienes-title {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  color: var(--negro);
+  line-height: 1.15; margin-bottom: 20px;
+}
+.quienes-block { padding: 16px 0; }
+.quienes-block + .quienes-block {
+  border-top: 1px solid var(--gris-borde);
+}
+.quienes-block-title {
+  font-size: 14px; font-weight: 600;
+  color: var(--negro); margin-bottom: 6px;
+}
+.quienes-block-text {
+  font-size: 13px; color: var(--gris-texto);
+  line-height: 1.65;
+}
+.quienes-cta {
+  margin-top: 20px;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--azul-oscuro); color: #fff;
+  padding: 10px 22px; border-radius: 6px;
+  font-size: 13px; font-weight: 600;
+  letter-spacing: 0.02em; border: none; cursor: pointer;
+  font-family: var(--font-body);
+  transition: background 0.2s; text-decoration: none;
+}
+.quienes-cta:hover { background: #163d57; }
+.quienes-stats {
+  max-width: 1000px;
+  margin: 36px auto 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--gris-borde);
+  padding-top: 32px;
+}
+.quienes-stat {
+  text-align: center;
+  padding: 0 16px;
+  border-right: 1px solid var(--gris-borde);
+}
+.quienes-stat:last-child { border-right: none; }
+.quienes-stat-n {
+  font-family: var(--font-display);
+  font-size: 32px; font-weight: 900;
+  color: var(--rojo); line-height: 1;
+  margin-bottom: 4px;
+}
+.quienes-stat-n .qs-prefix { font-size: 22px; }
+.quienes-stat-l {
+  font-size: 12px; color: var(--gris-texto);
+  font-weight: 500;
+}
+@media (max-width: 768px) {
+  .quienes-inner { grid-template-columns: 1fr; gap: 32px; }
+  .quienes-section { padding: 40px 24px; }
+  .quienes-stats { grid-template-columns: repeat(2, 1fr); gap: 24px 0; padding-top: 24px; }
+  .quienes-stat { border-right: none; border-bottom: 1px solid var(--gris-borde); padding: 0 0 20px; }
+  .quienes-stat:last-child { border-bottom: none; }
+}
+
+/* ════════════════════════════════════════════
+   PROGRAMAS GRID (estilo landing)
+════════════════════════════════════════════ */
+.programas-grid-new {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 40px;
+}
+.programa-card-new {
+  background: #fff;
+  border: 1px solid #E8E6E2;
+  border-radius: 20px;
+  padding: 24px;
+  transition: all 0.28s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.programa-card-new::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--card-accent, var(--rojo));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.programa-card-new:hover {
+  box-shadow: 0 8px 24px -6px rgba(0,0,0,0.10);
+  transform: translateY(-4px);
+  border-color: #D1CFC9;
+}
+.programa-card-new:hover::before { transform: scaleX(1); }
+.pcn-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  font-size: 26px; margin-bottom: 20px;
+}
+.pcn-tag {
+  font-size: 10.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: #8A8480; margin-bottom: 12px;
+}
+.pcn-title {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--negro);
+}
+.pcn-desc {
+  font-size: 13.5px; color: var(--gris-texto);
+  line-height: 1.65;
+}
+.pcn-link {
+  margin-top: 20px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600;
+  color: var(--rojo);
+  transition: gap 0.2s;
+  text-decoration: none;
+}
+.programa-card-new:hover .pcn-link { gap: 10px; }
+.programas-section-new {
+  background: #F5F4F2;
+  padding: 80px 40px;
+}
+.programas-section-new .pn-header {
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.programas-section-new .pn-label {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.15em;
+  color: var(--rojo); margin-bottom: 16px;
+}
+.programas-section-new .pn-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800; line-height: 1.1;
+  color: var(--negro); margin-bottom: 20px;
+}
+.programas-section-new .pn-sub {
+  font-size: 16px; color: var(--gris-texto);
+  line-height: 1.7;
+}
+@media (max-width: 768px) {
+  .programas-grid-new { grid-template-columns: 1fr; }
+  .programas-section-new { padding: 60px 24px; }
+}
+
+/* ══════════════════════════════════════════
+   NUESTRO IMPACTO — estilo Charitable exacto
+══════════════════════════════════════════ */
+.impact-area {
+  background: #fff;
+  padding: 100px 0;
+}
+.impact-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 15px;
+}
+.impact-title-wrap {
+  text-align: center;
+  margin-bottom: 65px;
+}
+.impact-heading {
+  font-family: 'Halant', serif;
+  font-size: 45px;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.3;
+  text-transform: capitalize;
+  margin: 0;
+}
+.impact-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -15px;
+}
+.impact-item {
+  flex: 0 0 25%;
+  max-width: 25%;
+  padding: 5px 55px;
+  text-align: center;
+  margin-top: 30px;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.impact-item.impact-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.impact-icon-wrap {
+  margin-bottom: 0;
+}
+.impact-icon-wrap img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  display: inline-block;
+}
+.impact-text {
+  font-family: 'Halant', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.5;
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+.impact-text .impact-count {
+  color: #333;
+}
+@media (prefers-reduced-motion: reduce) {
+  .impact-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+@media (max-width: 900px) {
+  .impact-item { flex: 0 0 50%; max-width: 50%; }
+}
+@media (max-width: 560px) {
+  .impact-item { flex: 0 0 100%; max-width: 100%; padding: 5px 30px; }
+  .impact-area { padding: 60px 0; }
+}
 
   </style>
 </head>
@@ -1066,37 +1555,31 @@ body{font-family:var(--font-body);background:var(--gray-100);color:var(--gray-90
 
       <!-- Logo centrado -->
      <div class="nav-logo" onclick="showLanding()">
-  <div style="background: var(--rojo); height: 70px; display: flex; align-items: center; padding: 0 65px 0 40px;">
-    <img src="img/fundamas-banner.png" alt="FUNDAMÁS" style="height: 45px; width: auto;">
-  </div>
+  <img src="img/fundamas-logo-blanco.png" alt="FUNDAMÁS" class="logo-blanco">
+  <img src="img/fundamas-logo-color.png"  alt="FUNDAMÁS" class="logo-color">
 </div>
   
-      <!-- Menú derecha -->
+      <!-- Menú centrado -->
       <ul class="nav-links">
-        <!-- Acerca de nosotros -->
         <li class="nav-item">
-          <button class="nav-btn" style="margin-right: -10px;">
-              Acerca de nosotros
-            <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="dropdown">
-            <a href="#" onclick="showPage('quienes-somos'); return false;">¿Quiénes somos?</a>
-            <a href="#" onclick="showPage('historias'); return false;">Historias que suman voluntades</a>
-          </div>
+          <button id="btn-home" class="nav-btn nav-active" onclick="showLanding()">Home</button>
         </li>
-
-        <!-- Programas -->
         <li class="nav-item">
-          <button class="nav-btn" onclick="goToProgramas()" style="margin-left: -9px;">Programas</button>
+          <button id="btn-impacto" class="nav-btn" onclick="document.getElementById('nuestro-impacto').scrollIntoView({behavior:'smooth'})">Nuestro Impacto</button>
         </li>
-
-        <!-- Iniciar Sesión -->
-<li class="nav-item">
-  <a class="nav-escuela" href="#" onclick="abrirPortal(); return false;">
-    🔐 Iniciar sesión
-  </a>
-</li>
+        <li class="nav-item">
+          <button id="btn-sobrenosotros" class="nav-btn" onclick="document.getElementById('quienes-somos').scrollIntoView({behavior:'smooth'})">Sobre Nosotros</button>
+        </li>
+        <li class="nav-item">
+          <button id="btn-programas" class="nav-btn" onclick="goToProgramas()">Programas</button>
+        </li>
+        <li class="nav-item">
+          <button id="btn-blog" class="nav-btn" onclick="document.getElementById('blog').scrollIntoView({behavior:'smooth'})">Blog</button>
+        </li>
       </ul>
+
+      <!-- Login -->
+      <a class="nav-escuela" href="#" onclick="abrirPortal(); return false;"><span style="position:relative;z-index:1;">Login</span></a>
 
       <!-- Hamburger mobile -->
       <button class="nav-hamburger" onclick="toggleMobileMenu()">
@@ -1148,232 +1631,246 @@ body{font-family:var(--font-body);background:var(--gray-100);color:var(--gray-90
   </div>
 
   <!-- ═══ HERO ═══ -->
-  <section class="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-          <h1>Juntos, somos más <br>que uno </h1>
-      <p class="hero-desc">
-        Sumamos voluntades, <br>transformamos realidades
-      </p>
-      <div class="hero-ctas">
-        <a class="btn-hero btn-hero-primary" href="#" onclick="showPage('voluntario'); return false;">Súmate como voluntario</a>
-        <a class="btn-hero btn-hero-outline" href="#" onclick="showPage('donar'); return false;">Cómo donar</a>
+  <!-- ═══ HERO SLIDER ═══ -->
+  <section class="hero" id="hero-anchor">
+
+    <!-- Slides -->
+    <div class="hero-slider">
+
+      <!-- Slide 1 -->
+      <div class="hero-slide active">
+        <div class="hero-bg" style="background-image: url('img/hero-principal.jpg');"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <h1 class="slide-h1">Juntos somos más que <em>uno</em></h1>
+          <p class="hero-desc slide-desc">Sumamos voluntades y transformamos realidades. 12 años construyendo comunidad a través del servicio, la formación y la solidaridad.</p>
+          <div class="hero-ctas slide-ctas">
+            <a class="btn-hero btn-hero-primary" href="#" onclick="showPage('voluntario'); return false;"><span>Dona Ahora</span></a>
+            <a class="btn-hero btn-hero-outline" href="#" onclick="showPage('donar'); return false;"><span>Descubre Más</span></a>
+          </div>
+        </div>
       </div>
+
+      <!-- Slide 2 -->
+      <div class="hero-slide">
+        <div class="hero-bg" style="background-image: url('img/hero-secundario.jpg');"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <h1 class="slide-h1">Juntos somos más que <em>uno</em></h1>
+          <p class="hero-desc slide-desc">Sumamos voluntades y transformamos realidades. 12 años construyendo comunidad a través del servicio, la formación y la solidaridad.</p>
+          <div class="hero-ctas slide-ctas">
+            <a class="btn-hero btn-hero-primary" href="#" onclick="showPage('voluntario'); return false;"><span>Dona Ahora</span></a>
+            <a class="btn-hero btn-hero-outline" href="#" onclick="showPage('donar'); return false;"><span>Descubre Más</span></a>
+          </div>
+        </div>
+      </div>
+
     </div>
+
+    <!-- Flechas -->
+    <button class="hero-arrow hero-arrow-prev" onclick="heroSlide(-1)" aria-label="Anterior">&#8249;</button>
+    <button class="hero-arrow hero-arrow-next" onclick="heroSlide(1)" aria-label="Siguiente">&#8250;</button>
+
+    <!-- Bullets -->
+    <div class="hero-bullets">
+      <span class="hero-bullet active" onclick="heroGoTo(0)"></span>
+      <span class="hero-bullet" onclick="heroGoTo(1)"></span>
+    </div>
+
   </section>
 
-  <!-- Título programas -->
-<div style="padding: 30px 40px 25px; text-align: center; max-width: 1200px; margin: 0 auto;">
-  <div style="width: 60px; height: 3px; background: var(--rojo); margin: 0 auto -8px;"></div>
-  <h2 style="font-family: var(--font-display); font-size: clamp(28px, 4vw, 42px); font-weight: 900; color: #1e4f6f; margin: 0;"><span style="font-weight: 900;">Nuestros</span> programas</h2>
-</div>
-  
-     <section class="programas-section" id="programas" style="margin-top: -8px;">
-  
-    <!-- Programa 1: Brigadas Integrales -->
-    <div class="programa-row bg-white" onclick="showPage('prog-brigadas')">
-      <div class="programa-img">
-        <!-- Reemplaza con tu imagen: src="img/brigadas.jpg" -->
-        <img src="img/brigadas.jpg" alt="Brigadas Integrales de la Solidaridad"
-             onerror="this.style.background='var(--rojo)'; this.style.minHeight='400px';">
-      </div>
-      <div class="programa-text">
-        <div class="programa-number">783</div>
-        <h3>Brigadas Integrales de la Solidaridad</h3>
-        <p>Atención a población vulnerable de estratos 1 y 2, con jornadas de servicios integrales: medicina, odontología, psicología, peluquería, cuidado personal, asesoría jurídica y entrega de medicamentos.</p>
-        <span class="programa-link">
-          Conocer más
-          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </span>
-      </div>
+<!-- ════ NUESTRO IMPACTO ════ -->
+<section id="nuestro-impacto" class="impact-area">
+  <div class="impact-inner">
+
+    <div class="impact-title-wrap">
+      <h2 class="impact-heading">Nuestro Impacto</h2>
     </div>
 
-    <!-- Programa 2: Protección Animal -->
-    <div class="programa-row reverse bg-light" onclick="showPage('prog-animal')">
-      <div class="programa-img">
-        <img src="img/proteccion-animal.jpg" alt="Protección Animal"
-             onerror="this.style.background='#2D5016'; this.style.minHeight='400px';">
+    <div class="impact-grid">
+
+      <div class="impact-item">
+        <div class="impact-icon-wrap">
+          <img src="img/impact-1.png" alt="Servicios a la comunidad">
+        </div>
+        <h3 class="impact-text">Más de <span class="impact-count" data-target="58621">58.621</span> servicios prestados a la comunidad</h3>
       </div>
-      <div class="programa-text">
-        <div class="programa-number">700</div>
-        <h3>Protección y Bienestar Animal</h3>
-        <p>Jornadas en diferentes barrios para la sensibilización de la tenencia y adopción responsable, a través de atención veterinaria, desparasitación, vitaminización y entrega de alimento.</p>
-        <span class="programa-link">
-          Conocer más
-          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </span>
+
+      <div class="impact-item">
+        <div class="impact-icon-wrap">
+          <img src="img/impact-2.png" alt="Brigadas integrales">
+        </div>
+        <h3 class="impact-text"><span class="impact-count" data-target="14476">14.476</span> personas atendidas en brigadas integrales de salud</h3>
       </div>
+
+      <div class="impact-item">
+        <div class="impact-icon-wrap">
+          <img src="img/impact-3.png" alt="Protección animal">
+        </div>
+        <h3 class="impact-text"><span class="impact-count" data-target="6480">6.480</span> beneficiarios en nuestro programa de protección animal</h3>
+      </div>
+
+      <div class="impact-item">
+        <div class="impact-icon-wrap">
+          <img src="img/impact-4.png" alt="Voluntarios formados">
+        </div>
+        <h3 class="impact-text">Más de <span class="impact-count" data-target="400">400</span> voluntarios formados como líderes sociales</h3>
+      </div>
+
+    </div>
+  </div>
+</section>
+<section class="quienes-section" id="quienes-somos">
+  <div class="quienes-inner">
+
+    <div class="quienes-img">
+      <img src="img/quienes-somos.jpg" alt="Voluntarios FUNDAMÁS"
+           onerror="this.parentElement.style.background='#d6cfc8'">
     </div>
 
-    <!-- Programa 3: LATE -->
-    <div class="programa-row bg-white" onclick="showPage('prog-late')">
-      <div class="programa-img">
-        <img src="img/late.jpg" alt="Programa LATE"
-             onerror="this.style.background='#1E3A5F'; this.style.minHeight='400px';">
-      </div>
-      <div class="programa-text">
-        <div class="programa-number">445</div>
-        <h3>LATE – Atención a Población Vulnerable</h3>
-        <p>Atención a habitantes de calle, adulto mayor y niños en estado de abandono; proporcionando alimentación, vestido y programas de prevención en seguridad y salubridad.</p>
-        <span class="programa-link">
-          Conocer más
-          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </span>
-      </div>
-    </div>
+    <div class="quienes-right">
+      <div class="quienes-eyebrow">Sumamos Voluntades</div>
+      <h2 class="quienes-title">Juntos, hacemos<br>la diferencia</h2>
 
-    <!-- Programa 4: ComunArte -->
-    <div class="programa-row reverse bg-light" onclick="showPage('prog-comunarte')">
-      <div class="programa-img">
-        <img src="img/comunarte.jpg" alt="ComunArte"
-             onerror="this.style.background='#6B21A8'; this.style.minHeight='400px';">
+      <div class="quienes-block">
+        <div class="quienes-block-title">Organización</div>
+        <div class="quienes-block-text">
+          Fundada en 2012, FUNDAMÁS ha dedicado su labor a brindar servicios esenciales a comunidades vulnerables: desde atención de emergencia hasta soluciones de apoyo a largo plazo. Creemos que, a través de la compasión y la determinación, podemos construir un mundo donde todas las personas tengan un lugar digno donde vivir.
+        </div>
       </div>
-      <div class="programa-text">
-        <div class="programa-number">820</div>
-        <h3>ComunArte</h3>
-        <p>Actividades orientadas a fortalecer el arte, la cultura, la educación y recreación con niños y jóvenes: cine infantil, ciclo de cuenteros, pintura, teatro y música.</p>
-        <span class="programa-link">
-          Conocer más
-          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </span>
-      </div>
-    </div>
 
-    <!-- Programa 5: Mercatón Navideño -->
-    <div class="programa-row bg-white" onclick="showPage('prog-mercaton')">
-      <div class="programa-img">
-        <img src="img/mercaton.jpg" alt="Mercatón Navideño"
-             onerror="this.style.background='#B45309'; this.style.minHeight='400px';">
+      <div class="quienes-block">
+        <div class="quienes-block-title">Comunidad</div>
+        <div class="quienes-block-text">
+          Nuestra red de voluntarios y el aporte de nuestros donantes son el motor de la organización. Gracias a ellos podemos ofrecer formación, atención en salud y apoyo integral a quienes más lo necesitan en nuestra comunidad.
+        </div>
       </div>
-      <div class="programa-text">
-        <div class="programa-number">185</div>
-        <h3>Mercatón Navideño</h3>
-        <p>Recolección de alimentos no perecederos para donar en temporada navideña: mercados a familias en sectores vulnerables de estratos 1 y 2, en zona urbana y rural, incluyendo vestido y juguetes.</p>
-        <span class="programa-link">
-          Conocer más
-          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </span>
-      </div>
-    </div>
 
-    <!-- Programa 6: Acciones Solidarias -->
-    <div class="programa-row reverse bg-light" onclick="showPage('prog-acciones')">
-      <div class="programa-img">
-        <img src="img/acciones.jpg" alt="Acciones Solidarias"
-             onerror="this.style.background='#065F46'; this.style.minHeight='400px';">
-      </div>
-      <div class="programa-text">
-        <div class="programa-number">1.655</div>
-        <h3>Acciones Solidarias</h3>
-        <p>Cooperación interinstitucional, solidaridad y apoyo a programas, eventos y actividades de otras organizaciones, así como el apalancamiento de acciones individuales en procura de un beneficio común.</p>
-        <span class="programa-link">
-          Conocer más
-          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </span>
-      </div>
+      <a class="quienes-cta" href="#" onclick="showPage('voluntario'); return false;">
+        Únete a nuestro equipo →
+      </a>
     </div>
+  </div>
 
-    <!-- Programa 7: Semillero de Liderazgo -->
-    <div class="programa-row bg-white" onclick="showPage('prog-semillero')">
-      <div class="programa-img">
-        <img src="img/semillero.jpg" alt="Semillero de Liderazgo"
-             onerror="this.style.background='#1E40AF'; this.style.minHeight='400px';">
-      </div>
-      <div class="programa-text">
-        <div class="programa-number">21</div>
-        <h3>Semillero de Liderazgo Juvenil</h3>
-        <p>Herramientas para el liderazgo y servicio social; inculcando la importancia de asumir con criterio las diferentes problemáticas en la vida, la familia y la comunidad. 28 encuentros de formación.</p>
-        <span class="programa-link">
-          Conocer más
-          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </span>
-      </div>
+  <div class="quienes-stats">
+    <div class="quienes-stat">
+      <div class="quienes-stat-n"><span class="qs-prefix">+</span><span class="qs-count" data-target="1200">0</span></div>
+      <div class="quienes-stat-l">Beneficiarios</div>
     </div>
+    <div class="quienes-stat">
+      <div class="quienes-stat-n"><span class="qs-prefix">+</span><span class="qs-count" data-target="80">0</span></div>
+      <div class="quienes-stat-l">Voluntarios activos</div>
+    </div>
+    <div class="quienes-stat">
+      <div class="quienes-stat-n"><span class="qs-prefix">+</span><span class="qs-count" data-target="15">0</span></div>
+      <div class="quienes-stat-l">Años de impacto</div>
+    </div>
+    <div class="quienes-stat">
+      <div class="quienes-stat-n"><span class="qs-prefix">+</span><span class="qs-count" data-target="30">0</span></div>
+      <div class="quienes-stat-l">Cursos disponibles</div>
+    </div>
+  </div>
+</section>
 
-    <!-- Programa 8: Escuela de Liderazgo -->
-    <div class="programa-row reverse bg-light" onclick="showPage('prog-escuela')">
-      <div class="programa-img">
-        <img src="img/escuela-liderazgo.jpg" alt="Escuela de Liderazgo"
-             onerror="this.style.background='var(--rojo)'; this.style.minHeight='400px';">
-      </div>
-      <div class="programa-text">
-        <div class="programa-number">400</div>
-        <h3>Escuela de Liderazgo Social</h3>
-        <p>Formación integral para voluntarios y líderes comunitarios. Cursos, diplomados, seminarios y semilleros diseñados para fortalecer competencias de impacto social. 2.723 asistencias, 49 temas, 4 seminarios y 2 diplomados.</p>
-      </div>
+<!-- ════ PROGRAMAS ════ -->
+<section class="programas-section-new" id="programas">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="pn-header">
+      <div class="pn-label">Nuestros programas</div>
+      <h2 class="pn-title">Acciones que transforman realidades</h2>
+      <p class="pn-sub">Cada programa está diseñado para atender necesidades específicas de nuestra comunidad con impacto medible y sostenible.</p>
     </div>
-<!-- ═══ LOGOS DE PROGRAMAS ═══ -->
-  <section style="background: var(--blanco); padding: 20px 0px 60px 0px;>
-    <div style="max-width: var(--max-w); margin: 0 auto; padding: 0 40px; text-align: center;">
-      <h2 style="font-family: var(--font-display); font-size: 30px; font-weight: 900; color: #1e4f6f; margin-bottom: 30px; text-align: center;">Programas que transforman a través de la acción solidaria</h2>
-      <div style="display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap;">
-        <img src="img/logo-animal.png" alt="Protección Animal" style="height: 70px; width: auto;">
-        <img src="img/logo-late.png" alt="LATE" style="height: 70px; width: auto;">
-        <img src="img/logo-comunarte.png" alt="ComunArte" style="height: 73px; width: auto;">
-        <img src="img/logo-mercaton.png" alt="Mercatón" style="height: 58px; width: auto;">
-        <img src="img/logo-acciones.png" alt="Acciones Solidarias" style="height: 70px; width: auto;">
-        <img src="img/logo-semillero.png" alt="Semillero" style="height: 70px; width: auto;">
-        <img src="img/logo-escuela.png" alt="Escuela de Liderazgo" style="height: 70px; width: auto;">
+    <div class="programas-grid-new">
+
+      <div class="programa-card-new" style="--card-accent: var(--rojo);" onclick="showPage('prog-brigadas')">
+        <div class="pcn-icon" style="background:#fff; padding:4px;"><img src="img/logo-brigadas.png" style="width:40px;height:40px;object-fit:contain;"></div>
+        <div class="pcn-title">Brigadas Integrales de la Solidaridad</div>
+        <div class="pcn-desc">Atención a población vulnerable con jornadas de medicina, odontología, psicología, asesoría jurídica y entrega de medicamentos.</div>
+        <a href="#" class="pcn-link" onclick="showPage('prog-brigadas'); return false;">Conocer más →</a>
       </div>
-      <div style="margin-top: 40px; text-align: center;">
-      <div style="margin-top: 40px;">
-        <a href="img/informe-gestion-2025.pdf" target="_blank" style="display: inline-flex; align-items: center; gap: 5px; background: var(--rojo); color: #fff; padding: 12px 20px; font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 80px; text-decoration: none; transition: background 0.3s;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Descarga informe de gestión 2025
-        </a>
+
+      <div class="programa-card-new" style="--card-accent: #2A6B95;" onclick="showPage('prog-animal')">
+        <div class="pcn-icon" style="background:#fff; padding:4px;"><img src="img/logo-animal.png" style="width:40px;height:40px;object-fit:contain;"></div>
+        <div class="pcn-title">Protección y Bienestar Animal</div>
+        <div class="pcn-desc">Jornadas de atención veterinaria, desparasitación, vitaminización y sensibilización para la tenencia responsable.</div>
+        <a href="#" class="pcn-link" onclick="showPage('prog-animal'); return false;">Conocer más →</a>
       </div>
+
+      <div class="programa-card-new" style="--card-accent: #4A7C59;" onclick="showPage('prog-late')">
+        <div class="pcn-icon" style="background:#fff; padding:4px;"><img src="img/logo-late.png" style="width:40px;height:40px;object-fit:contain;"></div>
+        <div class="pcn-title">LATE – Atención a Población Vulnerable</div>
+        <div class="pcn-desc">Atención a habitantes de calle y adulto mayor con alimentación, vestido y programas de prevención.</div>
+        <a href="#" class="pcn-link" onclick="showPage('prog-late'); return false;">Conocer más →</a>
+      </div>
+
+      <div class="programa-card-new" style="--card-accent: #6B21A8;" onclick="showPage('prog-comunarte')">
+        <div class="pcn-icon" style="background:#fff; padding:4px;"><img src="img/logo-comunarte.png" style="width:40px;height:40px;object-fit:contain;"></div>
+        <div class="pcn-title">ComunArte</div>
+        <div class="pcn-desc">Arte, cultura, educación y recreación para niños y jóvenes: cine, cuenteros, pintura, teatro y música.</div>
+        <a href="#" class="pcn-link" onclick="showPage('prog-comunarte'); return false;">Conocer más →</a>
+      </div>
+
+      <div class="programa-card-new" style="--card-accent: #B45309;" onclick="showPage('prog-mercaton')">
+        <div class="pcn-icon" style="background:#fff; padding:4px;"><img src="img/logo-mercaton.png" style="width:40px;height:40px;object-fit:contain;"></div>
+        <div class="pcn-title">Mercatón Navideño</div>
+        <div class="pcn-desc">Recolección de alimentos, vestido y juguetes para familias en sectores vulnerables en temporada navideña.</div>
+        <a href="#" class="pcn-link" onclick="showPage('prog-mercaton'); return false;">Conocer más →</a>
+      </div>
+
+      <div class="programa-card-new" style="--card-accent: #065F46;" onclick="showPage('prog-acciones')">
+        <div class="pcn-icon" style="background:#fff; padding:4px;"><img src="img/logo-acciones.png" style="width:40px;height:40px;object-fit:contain;"></div>
+                <div class="pcn-title">Acciones Solidarias</div>
+        <div class="pcn-desc">Cooperación interinstitucional y apoyo a programas de otras organizaciones en procura de un beneficio común.</div>
+        <a href="#" class="pcn-link" onclick="showPage('prog-acciones'); return false;">Conocer más →</a>
+      </div>
+
+      <div class="programa-card-new" style="--card-accent: #1E40AF;" onclick="showPage('prog-semillero')">
+        <div class="pcn-icon" style="background:#fff; padding:4px;"><img src="img/logo-semillero.png" style="width:40px;height:40px;object-fit:contain;"></div>
+         <div class="pcn-title">Semillero de Liderazgo Juvenil</div>
+        <div class="pcn-desc">Herramientas para el liderazgo y servicio social con 28 encuentros de formación para jóvenes.</div>
+        <a href="#" class="pcn-link" onclick="showPage('prog-semillero'); return false;">Conocer más →</a>
+      </div>
+
+      <div class="programa-card-new" style="--card-accent: var(--rojo);" onclick="showPage('prog-escuela')">
+        <div class="pcn-icon" style="background:#fff; padding:4px;"><img src="img/logo-escuela.png" style="width:40px;height:40px;object-fit:contain;"></div>
+        <div class="pcn-title">Escuela de Liderazgo Social</div>
+        <div class="pcn-desc">400 voluntarios formados, 2.723 asistencias, 49 temas, 4 seminarios y 2 diplomados para líderes comunitarios.</div>
+        <a href="#" class="pcn-link" onclick="showPage('prog-escuela'); return false;">Conocer más →</a>
+      </div>
+
     </div>
-  </section>
+  </div>
+</section>
+
 
     <!-- ═══ ESCUELA DE FORMACIÓN – 4 cuadros ═══ -->
-  <section class="escuela-section">
-    <div class="escuela-inner">
-      <div class="escuela-header">
-        <div class="section-tag">Formación para el cambio</div>
-        <div class="section-title" style="color:#fff;">Escuela de Liderazgo <em>Social</em></div>
-        <p class="section-desc section-desc-center" style="color:rgba(255,255,255,0.55);">
-          Nos preparamos para liderar desde diferentes espacios, en diversas áreas y competencias.
-          400 voluntarios formados. 2.723 asistencias. 49 temas.
-        </p>
+<!-- ════ BLOG ════ -->
+<section id="blog" style="background:#F7F7F5; padding:80px 40px;">
+  <div style="max-width:1100px; margin:0 auto;">
+    <div style="text-align:center; margin-bottom:50px;">
+      <div style="font-size:11px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--rojo); margin-bottom:16px;">Blog</div>
+      <h2 style="font-family:var(--font-display); font-size:clamp(28px,3.5vw,44px); font-weight:800; color:var(--negro); margin-bottom:16px;">Historias que suman <em style="font-style:italic;">voluntades</em></h2>
+      <p style="font-size:16px; color:var(--gris-texto); max-width:520px; margin:0 auto; line-height:1.7;">Próximamente compartiremos aquí las historias, noticias y reflexiones de nuestra comunidad.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px;">
+      <div style="background:#fff; border:1px solid var(--gris-borde); padding:32px; cursor:pointer; transition:all 0.28s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 24px rgba(0,0,0,0.08)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">
+        <div style="font-size:11px; font-weight:700; color:var(--rojo); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:12px;">Comunidad</div>
+        <h3 style="font-family:var(--font-display); font-size:18px; font-weight:700; color:var(--negro); margin-bottom:12px; line-height:1.3;">Historias de transformación en nuestra comunidad</h3>
+        <p style="font-size:13px; color:var(--gris-texto); line-height:1.65;">Próximamente — Las voces de quienes han sido parte de FUNDAMÁS durante estos 12 años de impacto.</p>
       </div>
-
-      <div class="escuela-grid">
-        <div class="escuela-card" onclick="showEscuela()">
-          <div class="escuela-card-icon">📚</div>
-          <h4>Cursos de Formación</h4>
-          <p>Liderazgo comunitario, emprendimiento social, derechos humanos y más. Formación práctica para transformar tu entorno.</p>
-          <span class="escuela-card-link">
-            Ingresar a la plataforma ►
-          </span>
-        </div>
-        <div class="escuela-card" onclick="showEscuela()">
-          <div class="escuela-card-icon">🎓</div>
-          <h4>Diplomados Certificados</h4>
-          <p>Programas de formación integral de 48+ horas con reconocimiento certificado. Gestión social, liderazgo y participación ciudadana.</p>
-          <span class="escuela-card-link">
-            Ingresar a la plataforma ►
-          </span>
-        </div>
-        <div class="escuela-card" onclick="showEscuela()">
-          <div class="escuela-card-icon">🎤</div>
-          <h4>Seminarios</h4>
-          <p>4 seminarios especializados con expertos invitados. Espacios de aprendizaje intensivo y networking entre líderes sociales.</p>
-          <span class="escuela-card-link">
-            Ingresar a la plataforma ►
-          </span>
-        </div>
-        <div class="escuela-card" onclick="showEscuela()">
-          <div class="escuela-card-icon">🌱</div>
-          <h4>Semillero Juvenil</h4>
-          <p>Formación de jóvenes líderes de impacto. 28 encuentros, herramientas de liderazgo y servicio social para la nueva generación.</p>
-          <span class="escuela-card-link">
-            Ingresar a la plataforma ►
-          </span>
-        </div>
+      <div style="background:#fff; border:1px solid var(--gris-borde); padding:32px; cursor:pointer; transition:all 0.28s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 24px rgba(0,0,0,0.08)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">
+        <div style="font-size:11px; font-weight:700; color:var(--rojo); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:12px;">Voluntariado</div>
+        <h3 style="font-family:var(--font-display); font-size:18px; font-weight:700; color:var(--negro); margin-bottom:12px; line-height:1.3;">El poder de sumar voluntades</h3>
+        <p style="font-size:13px; color:var(--gris-texto); line-height:1.65;">Próximamente — Cómo cada voluntario aporta su talento para construir comunidad desde la solidaridad.</p>
+      </div>
+      <div style="background:#fff; border:1px solid var(--gris-borde); padding:32px; cursor:pointer; transition:all 0.28s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 24px rgba(0,0,0,0.08)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">
+        <div style="font-size:11px; font-weight:700; color:var(--rojo); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:12px;">Formación</div>
+        <h3 style="font-family:var(--font-display); font-size:18px; font-weight:700; color:var(--negro); margin-bottom:12px; line-height:1.3;">Líderes que transforman realidades</h3>
+        <p style="font-size:13px; color:var(--gris-texto); line-height:1.65;">Próximamente — Los aprendizajes y logros de nuestra Escuela de Liderazgo Social.</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
   <!-- ═══ COLABORADORES ═══ -->
   <section class="colaboradores-section">
@@ -1954,9 +2451,114 @@ body{font-family:var(--font-body);background:var(--gray-100);color:var(--gray-90
      JAVASCRIPT
 ════════════════════════════════════════ -->
 <script>
-  // ── Navbar scroll ──
+
+/* Animación contadores quiénes somos */
+(function() {
+  function animateCount(el) {
+    const target = parseInt(el.dataset.target);
+    const duration = 1800;
+    const start = performance.now();
+    function step(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 4);
+      el.textContent = Math.floor(eased * target).toLocaleString('es-CO');
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  const statsEl = document.querySelector('.quienes-stats');
+  if (statsEl) {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          document.querySelectorAll('.qs-count').forEach(animateCount);
+          obs.disconnect();
+        }
+      });
+    }, { threshold: 0.3 });
+    obs.observe(statsEl);
+  }
+})();
+
+/* Fade-up escalonado — Nuestro Impacto */
+(function() {
+  const impactEl = document.getElementById('nuestro-impacto');
+  if (!impactEl) return;
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        impactEl.querySelectorAll('.impact-item').forEach((item, i) => {
+          setTimeout(() => item.classList.add('impact-visible'), i * 100);
+        });
+        obs.disconnect();
+      }
+    });
+  }, { threshold: 0.15 });
+  obs.observe(impactEl);
+})();
+
+  // ── Hero Slider ──
+  (function() {
+    const slides  = document.querySelectorAll('.hero-slide');
+    const bullets = document.querySelectorAll('.hero-bullet');
+    let current   = 0;
+    let timer     = null;
+
+    function goTo(index) {
+      slides[current].classList.remove('active');
+      bullets[current].classList.remove('active');
+      current = (index + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      bullets[current].classList.add('active');
+      resetTimer();
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      timer = setInterval(() => goTo(current + 1), 5000);
+    }
+
+    window.heroSlide = (dir) => goTo(current + dir);
+    window.heroGoTo  = (i)   => goTo(i);
+
+    resetTimer();
+  })();
+
+  // ── Navbar scroll + sección activa ──
+  const navbar = document.getElementById('navbar');
+
   window.addEventListener('scroll', () => {
-    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Mapa sección → botón navbar
+  const sectionBtnMap = {
+    'hero-anchor':    'btn-home',
+    'nuestro-impacto':'btn-impacto',
+    'quienes-somos':  'btn-sobrenosotros',
+    'programas':      'btn-programas',
+    'blog':           'btn-blog',
+  };
+
+  function setActiveBtn(btnId) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
+    const btn = document.getElementById(btnId);
+    if (btn) btn.classList.add('nav-active');
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const btnId = sectionBtnMap[entry.target.id];
+        if (btnId) setActiveBtn(btnId);
+      }
+    });
+  }, { threshold: 0.35 });
+
+  // Asignar ID al hero y observar todas las secciones
+  ['hero-anchor','nuestro-impacto','quienes-somos','programas','blog'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
   });
 
   // ── Datos de programas ──
