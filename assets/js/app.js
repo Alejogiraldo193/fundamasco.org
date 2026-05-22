@@ -1419,6 +1419,21 @@ function brebCopyLlave() {
     });
   });
 
+  // Control de visibilidad del Login en navbar según ancho de pantalla
+  (function() {
+    function actualizarLoginNavbar() {
+      var login = document.getElementById('nav-login-desktop');
+      if (!login) return;
+      if (window.innerWidth > 768) {
+        login.style.cssText = 'display: inline-flex !important';
+      } else {
+        login.style.cssText = 'display: none !important';
+      }
+    }
+    document.addEventListener('DOMContentLoaded', actualizarLoginNavbar);
+    window.addEventListener('resize', actualizarLoginNavbar);
+  })();
+
 
   function goToProgramas() {
     // Abre la ventana "Todos los Programas" — réplica del sistema /causes de fundamás
@@ -1472,23 +1487,37 @@ function brebCopyLlave() {
     escuela:    './assets/escueladeformacion/index.html'
   };
 
-// ── Mobile menu (básico) ──
+// ── Mobile menu ──
   function toggleMobileMenu() {
-    const links = document.querySelector('.nav-links');
-    if (links.style.display === 'flex') {
-      links.style.display = 'none';
+    var menu = document.getElementById('mobile-menu');
+    var nav  = document.getElementById('navbar');
+    if (!menu) return;
+    if (menu.classList.contains('open')) {
+      menu.classList.remove('open');
     } else {
-      links.style.display = 'flex';
-      links.style.flexDirection = 'column';
-      links.style.position = 'absolute';
-      links.style.top = '70px';
-      links.style.right = '20px';
-      links.style.background = '#fff';
-      links.style.padding = '16px';
-      links.style.boxShadow = 'var(--shadow-lg)';
-      links.style.border = '1px solid var(--gris-borde)';
+      menu.classList.toggle('transparent', !nav.classList.contains('scrolled'));
+      menu.classList.add('open');
     }
   }
+
+  function closeMobileMenu() {
+    var menu = document.getElementById('mobile-menu');
+    if (menu) menu.classList.remove('open');
+  }
+
+  // Cerrar con clic fuera o Escape
+  document.addEventListener('click', function(e) {
+    var menu = document.getElementById('mobile-menu');
+    var hamburger = document.querySelector('.nav-hamburger');
+    if (!menu || !menu.classList.contains('open')) return;
+    if (!menu.contains(e.target) && !hamburger.contains(e.target)) {
+      menu.classList.remove('open');
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeMobileMenu();
+  });
 
 
 // ══ PORTAL DE ACCESO ══
